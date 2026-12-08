@@ -104,7 +104,7 @@ export default function TransactionForm({ transaction, categories, accounts, onS
         <Field label="Account" error={errors.accountId}>
           <select {...bind('accountId')} className={inputClass(errors.accountId)}>
             <option value="">Select...</option>
-            {accounts.map((a) => (
+            {accounts.filter((a) => a.isActive || a.id === transaction?.accountId).map((a) => (
               <option key={a.id} value={a.id}>{a.name}</option>
             ))}
           </select>

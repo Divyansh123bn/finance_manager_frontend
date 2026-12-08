@@ -24,7 +24,16 @@ function TrendIndicator({ change, positiveIsGood }) {
   )
 }
 
-export default function SummaryCard({ label, value, change, icon: Icon, positiveIsGood = true }) {
+// Pass `change` (a % or null) for a trend line, or `hint` for plain helper text.
+export default function SummaryCard({
+  label,
+  value,
+  change,
+  hint,
+  icon: Icon,
+  positiveIsGood = true,
+  formatValue = formatCurrency,
+}) {
   return (
     <div className="card p-5">
       <div className="flex items-center justify-between">
@@ -33,9 +42,13 @@ export default function SummaryCard({ label, value, change, icon: Icon, positive
           <Icon className="h-5 w-5" />
         </span>
       </div>
-      <p className="mt-3 truncate text-2xl font-semibold text-navy-900">{formatCurrency(value)}</p>
+      <p className="mt-3 truncate text-2xl font-semibold text-navy-900">{formatValue(value)}</p>
       <div className="mt-2">
-        <TrendIndicator change={change} positiveIsGood={positiveIsGood} />
+        {change === undefined ? (
+          <span className="text-xs text-navy-400">{hint}</span>
+        ) : (
+          <TrendIndicator change={change} positiveIsGood={positiveIsGood} />
+        )}
       </div>
     </div>
   )

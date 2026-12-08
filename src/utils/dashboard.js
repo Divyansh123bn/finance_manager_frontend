@@ -1,5 +1,6 @@
 import { addMonths, endOfMonth, format, parseISO, subMonths } from 'date-fns'
 import { TRANSACTION_TYPES } from '../models/transaction'
+import { calculateAccountBalances, sumBalances } from './accounts'
 
 const MONTH_KEY_FORMAT = 'yyyy-MM'
 
@@ -38,22 +39,21 @@ export function percentChange(current, previous) {
   return ((current - previous) / Math.abs(previous)) * 100
 }
 
-// Balance = opening balances + every transaction up to the end of the given month.
-export function balanceAtEndOfMonth(openingBalance, transactions, monthKey) {
-  const monthEnd = format(endOfMonth(parseMonthKey(monthKey)), 'yyyy-MM-dd')
-  const net = transactions
-    .filter((t) => t.date <= monthEnd)
-    .reduce((sum, t) => sum + (t.type === TRANSACTION_TYPES.INCOME ? t.amount : -t.amount), 0)
-  return openingBalance + net
+const monthEndDate = (monthKey) => format(endOfMonth(parseMonthKey(monthKey)), 'yyyy-MM-dd')
+
+// Total balance is the sum of account balances as of the end of the month (see utils/accounts.js).
+// Transfers move money between accounts, so they never change the total or the income/expense figures.
+export function totalBalanceAtEndOfMonth(accounts, transactions, transfers, monthKey, goalEntries = []) {
+  const balances = calculateAccountBalances(accounts, transactions, transfers, { asOf: monthEndDate(monthKey), goalEntries })
+  return sumBalances(balances)
 }
 
-export function buildSummary(transactions, accounts, monthKey) {
+export function buildSummary(transactions, accounts, transfers, monthKey, goalEntries = []) {
   const current = monthTotals(transactions, monthKey)
   const previous = monthTotals(transactions, previousMonthKey(monthKey))
 
-  const openingBalance = accounts.reduce((sum, a) => sum + a.openingBalance, 0)
-  const balance = balanceAtEndOfMonth(openingBalance, transactions, monthKey)
-  const previousBalance = balanceAtEndOfMonth(openingBalance, transactions, previousMonthKey(monthKey))
+  const balance = totalBalanceAtEndOfMonth(accounts, transactions, transfers, monthKey, goalEntries)
+  const previousBalance = totalBalanceAtEndOfMonth(accounts, transactions, transfers, previousMonthKey(monthKey), goalEntries)
 
   return {
     balance: { value: balance, change: percentChange(balance, previousBalance) },
@@ -97,7 +97,7 @@ export function buildExpenseBreakdown(transactions, categories, monthKey) {
 }
 
 export function getRecentTransactions(transactions, monthKey, limit = 8) {
-  const monthEnd = format(endOfMonth(parseMonthKey(monthKey)), 'yyyy-MM-dd')
+  const monthEnd = monthEndDate(monthKey)
   return transactions
     .filter((t) => t.date <= monthEnd)
     .sort((a, b) => b.date.localeCompare(a.date))

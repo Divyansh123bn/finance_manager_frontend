@@ -3,11 +3,15 @@ import { Link } from 'react-router-dom'
 import PageHeader from '../../components/ui/PageHeader'
 import { EmptyState, ErrorState, LoadingState } from '../../components/ui/StateViews'
 import { getMonthOptions } from '../../utils/dashboard'
+import BudgetSnapshot from './BudgetSnapshot'
 import ExpenseBreakdownChart from './ExpenseBreakdownChart'
 import IncomeExpenseChart from './IncomeExpenseChart'
 import MonthSelect from './MonthSelect'
 import RecentTransactions from './RecentTransactions'
+import RecurringSnapshot from './RecurringSnapshot'
 import SummaryCards from './SummaryCards'
+import TopSpendingCategories from './TopSpendingCategories'
+import UpcomingBills from './UpcomingBills'
 import { useDashboard } from './useDashboard'
 
 export default function DashboardPage() {
@@ -39,6 +43,14 @@ export default function DashboardPage() {
         <div className="grid gap-6 xl:grid-cols-2">
           <IncomeExpenseChart data={dashboard.monthlyComparison} />
           <ExpenseBreakdownChart breakdown={dashboard.expenseBreakdown} />
+        </div>
+        <div className="grid gap-6 xl:grid-cols-2">
+          <BudgetSnapshot overview={dashboard.budgetOverview} categoryById={dashboard.categoryById} />
+          <TopSpendingCategories items={dashboard.topSpending} />
+        </div>
+        <div className="grid gap-6 xl:grid-cols-2">
+          <UpcomingBills overview={dashboard.billsOverview} />
+          <RecurringSnapshot summary={dashboard.recurringSummary} />
         </div>
         <RecentTransactions
           transactions={dashboard.recentTransactions}

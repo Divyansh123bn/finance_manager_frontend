@@ -2,7 +2,20 @@ import { useState } from 'react'
 import { getErrorMessage } from '../../services/apiClient'
 import Modal from './Modal'
 
-export default function ConfirmDialog({ title, message, confirmLabel = 'Delete', onConfirm, onCancel }) {
+const tones = {
+  danger: 'bg-red-600 hover:bg-red-700',
+  primary: 'bg-emerald-600 hover:bg-emerald-700',
+}
+
+export default function ConfirmDialog({
+  title,
+  message,
+  confirmLabel = 'Delete',
+  busyLabel = 'Deleting...',
+  tone = 'danger',
+  onConfirm,
+  onCancel,
+}) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
 
@@ -25,8 +38,8 @@ export default function ConfirmDialog({ title, message, confirmLabel = 'Delete',
         <button type="button" onClick={onCancel} disabled={busy} className="rounded-lg border border-navy-200 px-4 py-2 text-sm hover:bg-navy-50 disabled:opacity-50">
           Cancel
         </button>
-        <button type="button" onClick={handleConfirm} disabled={busy} className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-60">
-          {busy ? 'Deleting...' : confirmLabel}
+        <button type="button" onClick={handleConfirm} disabled={busy} className={`rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-60 ${tones[tone]}`}>
+          {busy ? busyLabel : confirmLabel}
         </button>
       </div>
     </Modal>

@@ -1,5 +1,5 @@
 import { PiggyBank, Receipt, TrendingUp, Wallet } from 'lucide-react'
-import SummaryCard from './SummaryCard'
+import SummaryCard from '../../components/ui/SummaryCard'
 
 const cards = [
   { key: 'balance', label: 'Total Balance', icon: Wallet, positiveIsGood: true },
