@@ -4,7 +4,7 @@ import { navItems } from '../../config/navigation'
 
 function SidebarContent({ onNavigate, onClose }) {
   return (
-    <div className="flex h-full flex-col bg-navy-900 p-4 text-navy-200">
+    <div className="palette-light flex h-full flex-col bg-navy-900 p-4 text-navy-200">
       <div className="mb-8 flex items-center justify-between px-2">
         <div className="flex items-center gap-2 text-lg font-semibold text-white">
           <Wallet className="h-6 w-6 text-emerald-400" />

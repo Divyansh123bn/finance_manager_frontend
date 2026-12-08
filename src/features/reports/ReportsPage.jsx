@@ -110,7 +110,7 @@ export default function ReportsPage() {
                 type="button"
                 disabled={e.empty}
                 onClick={() => downloadCsv(exportFileName(e.kind, range), e.rows())}
-                className="inline-flex items-center gap-2 rounded-lg border border-navy-200 bg-white px-3 py-2 text-sm font-medium text-navy-800 hover:bg-navy-50 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-lg border border-navy-200 bg-surface px-3 py-2 text-sm font-medium text-navy-800 hover:bg-navy-50 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Download className="h-4 w-4" /> {e.label}
               </button>

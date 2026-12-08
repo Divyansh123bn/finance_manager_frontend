@@ -27,7 +27,7 @@ export default function ContributionHistory({ entries, accountById, onEdit, onDe
               role="tab"
               aria-selected={tab === value}
               onClick={() => setTab(value)}
-              className={`rounded-md px-3 py-1 text-xs font-medium ${tab === value ? 'bg-white text-navy-900 shadow-sm' : 'text-navy-500'}`}
+              className={`rounded-md px-3 py-1 text-xs font-medium ${tab === value ? 'bg-surface text-navy-900 shadow-sm' : 'text-navy-500'}`}
             >
               {label}
             </button>

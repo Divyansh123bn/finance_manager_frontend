@@ -1,5 +1,6 @@
 import { addMonths, endOfMonth, format, parseISO, startOfMonth, subMonths } from 'date-fns'
 import { TRANSACTION_TYPES } from '../models/transaction'
+import { currencyCode } from './finance'
 import { calculateAccountBalances, getBalanceDistribution } from './accounts'
 import {
   BUDGET_STATUS,
@@ -196,7 +197,7 @@ export const exportFileName = (kind, range) => `${kind}_${range.startDate}_to_${
 export function transactionExportRows(rangeTransactions, categoryById, accountById) {
   const sorted = [...rangeTransactions].sort((a, b) => a.date.localeCompare(b.date))
   return [
-    ['Date', 'Title', 'Type', 'Category', 'Account', 'Amount (INR)', 'Status', 'Description'],
+    ['Date', 'Title', 'Type', 'Category', 'Account', `Amount (${currencyCode()})`, 'Status', 'Description'],
     ...sorted.map((t) => [
       t.date,
       t.title,
@@ -212,7 +213,7 @@ export function transactionExportRows(rangeTransactions, categoryById, accountBy
 
 export function categoryExportRows(breakdown) {
   return [
-    ['Category', 'Amount (INR)', 'Share of expenses (%)'],
+    ['Category', `Amount (${currencyCode()})`, 'Share of expenses (%)'],
     ...breakdown.items.map((i) => [i.name, round(i.value), round(i.percent)]),
     ['Total', round(breakdown.total), breakdown.total > 0 ? 100 : 0],
   ]
@@ -220,7 +221,7 @@ export function categoryExportRows(breakdown) {
 
 export function monthlyExportRows(series) {
   return [
-    ['Month', 'Income (INR)', 'Expenses (INR)', 'Net savings (INR)', 'Savings rate (%)'],
+    ['Month', `Income (${currencyCode()})`, `Expenses (${currencyCode()})`, `Net savings (${currencyCode()})`, 'Savings rate (%)'],
     ...series.map((m) => [m.key, m.income, m.expenses, m.net, m.income > 0 ? round((m.net / m.income) * 100) : '']),
   ]
 }

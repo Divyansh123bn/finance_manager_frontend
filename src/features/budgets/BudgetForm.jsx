@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { currencyCode } from '../../utils/finance'
 import FormField from '../../components/ui/FormField'
 import { inputClass } from '../../components/ui/inputClass'
 import {
@@ -63,7 +64,7 @@ export default function BudgetForm({ budget, budgets, expenseCategories, default
             ))}
           </select>
         </FormField>
-        <FormField label="Budget amount (INR)" error={errors.amount}>
+        <FormField label={`Budget amount (${currencyCode()})`} error={errors.amount}>
           <input type="number" inputMode="decimal" step="0.01" min="0" {...bind('amount')} className={inputClass(errors.amount)} />
         </FormField>
       </div>

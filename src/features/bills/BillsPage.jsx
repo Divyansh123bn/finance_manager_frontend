@@ -12,7 +12,7 @@ import { BillList, RecentPayments } from './BillList'
 import BillTable from './BillTable'
 import { useBills } from './useBills'
 
-const filterClass = 'rounded-lg border border-navy-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500'
+const filterClass = 'rounded-lg border border-navy-200 bg-surface px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500'
 
 export default function BillsPage() {
   const b = useBills()

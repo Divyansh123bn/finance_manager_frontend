@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useAsync } from '../../hooks/useAsync'
 import { useLookups } from '../../hooks/useLookups'
+import { useSettings } from '../../settings/SettingsContext'
 import { transactionService } from '../../services'
 import { TRANSACTION_STATUS } from '../../models/transaction'
 import { ALL, applyFilters, DEFAULT_FILTERS, hasActiveFilters } from './filterTransactions'
@@ -10,7 +11,11 @@ const loadTransactions = () => transactionService.list()
 export function useTransactions() {
   const tx = useAsync(loadTransactions, [])
   const lookups = useLookups()
-  const [filters, setFilters] = useState(DEFAULT_FILTERS)
+  const { settings } = useSettings()
+  // The saved default sort is the starting point and what "Clear filters" returns to.
+  const { transactionSort } = settings.preferences
+  const defaults = useMemo(() => ({ ...DEFAULT_FILTERS, sort: transactionSort }), [transactionSort])
+  const [filters, setFilters] = useState(defaults)
 
   const setFilter = useCallback((name, value) => {
     setFilters((prev) => ({
@@ -20,7 +25,7 @@ export function useTransactions() {
       ...(name === 'type' && { categoryId: ALL }),
     }))
   }, [])
-  const clearFilters = useCallback(() => setFilters(DEFAULT_FILTERS), [])
+  const clearFilters = useCallback(() => setFilters(defaults), [defaults])
 
   const visible = useMemo(() => applyFilters(tx.data, filters), [tx.data, filters])
 
@@ -58,7 +63,7 @@ export function useTransactions() {
     filters,
     setFilter,
     clearFilters,
-    filtersActive: hasActiveFilters(filters),
+    filtersActive: hasActiveFilters(filters, defaults),
     categories: lookups.categories,
     accounts: lookups.accounts,
     categoryById: lookups.categoryById,

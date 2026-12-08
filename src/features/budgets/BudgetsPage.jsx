@@ -1,5 +1,6 @@
 import { AlertTriangle, Plus } from 'lucide-react'
 import { useState } from 'react'
+import { useSettings } from '../../settings/SettingsContext'
 import ConfirmDialog from '../../components/ui/ConfirmDialog'
 import Modal from '../../components/ui/Modal'
 import PageHeader from '../../components/ui/PageHeader'
@@ -17,7 +18,7 @@ import BudgetSummaryCards from './BudgetSummaryCards'
 import { useBudgets } from './useBudgets'
 
 const selectClass =
-  'rounded-lg border border-navy-200 bg-white px-3 py-2 text-sm font-medium text-navy-800 focus:outline-none focus:ring-2 focus:ring-emerald-500'
+  'rounded-lg border border-navy-200 bg-surface px-3 py-2 text-sm font-medium text-navy-800 focus:outline-none focus:ring-2 focus:ring-emerald-500'
 
 function getCurrentView() {
   const now = new Date()
@@ -25,7 +26,8 @@ function getCurrentView() {
 }
 
 function AlertBanner({ summary }) {
-  if (summary.overCount === 0 && summary.warningCount === 0) return null
+  const { budgetWarnings } = useSettings().settings.notifications
+  if (!budgetWarnings || (summary.overCount === 0 && summary.warningCount === 0)) return null
   const parts = []
   if (summary.overCount > 0) parts.push(`${summary.overCount} over budget`)
   if (summary.warningCount > 0) parts.push(`${summary.warningCount} approaching the limit`)
@@ -121,7 +123,7 @@ export default function BudgetsPage() {
               role="radio"
               aria-checked={view.period === period}
               onClick={() => setViewField('period', period)}
-              className={`rounded-md px-4 py-1.5 text-sm font-medium ${view.period === period ? 'bg-white text-navy-900 shadow-sm' : 'text-navy-500'}`}
+              className={`rounded-md px-4 py-1.5 text-sm font-medium ${view.period === period ? 'bg-surface text-navy-900 shadow-sm' : 'text-navy-500'}`}
             >
               {label}
             </button>

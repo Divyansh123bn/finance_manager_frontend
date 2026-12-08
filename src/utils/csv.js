@@ -13,8 +13,9 @@ export function toCsvCell(value) {
 // Leading BOM makes Excel read the file as UTF-8.
 export const toCsv = (rows) => `﻿${rows.map((row) => row.map(toCsvCell).join(',')).join('\r\n')}`
 
-export function downloadCsv(filename, rows) {
-  const url = URL.createObjectURL(new Blob([toCsv(rows)], { type: 'text/csv;charset=utf-8' }))
+
+export function downloadFile(filename, content, type) {
+  const url = URL.createObjectURL(new Blob([content], { type }))
   const link = document.createElement('a')
   link.href = url
   link.download = filename
@@ -23,3 +24,5 @@ export function downloadCsv(filename, rows) {
   link.remove()
   URL.revokeObjectURL(url)
 }
+
+export const downloadCsv = (filename, rows) => downloadFile(filename, toCsv(rows), 'text/csv;charset=utf-8')

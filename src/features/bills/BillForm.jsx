@@ -11,7 +11,7 @@ import {
   validateBill,
 } from '../../models/bill'
 import { getErrorMessage } from '../../services/apiClient'
-import { todayISO } from '../../utils/finance'
+import { todayISO, currencyCode } from '../../utils/finance'
 
 export default function BillForm({ bill, categories, accounts, onSubmit, onCancel }) {
   const [values, setValues] = useState(() => (bill ? toBillFormValues(bill) : getEmptyBillValues(todayISO())))
@@ -50,7 +50,7 @@ export default function BillForm({ bill, categories, accounts, onSubmit, onCance
       </FormField>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <FormField label="Amount (INR)" error={errors.amount}>
+        <FormField label={`Amount (${currencyCode()})`} error={errors.amount}>
           <input type="number" inputMode="decimal" step="0.01" min="0" {...bind('amount')} className={inputClass(errors.amount)} />
         </FormField>
         <FormField label="Due date" error={errors.dueDate}>

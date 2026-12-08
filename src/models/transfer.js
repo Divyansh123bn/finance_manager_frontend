@@ -46,7 +46,7 @@ export function validateTransfer(values, accounts, balances) {
   else if (from && !errors.fromAccountId) {
     const available = balances.get(from.id)?.balance ?? 0
     if (amount > available) {
-      errors.amount = `Insufficient balance. Available: ${formatCurrency(available, from.currency)}`
+      errors.amount = `Insufficient balance. Available: ${formatCurrency(available)}`
     }
   }
 

@@ -17,8 +17,8 @@ export const DEFAULT_FILTERS = {
   sort: 'newest',
 }
 
-export const hasActiveFilters = (filters) =>
-  Object.keys(DEFAULT_FILTERS).some((key) => filters[key] !== DEFAULT_FILTERS[key])
+export const hasActiveFilters = (filters, defaults = DEFAULT_FILTERS) =>
+  Object.keys(DEFAULT_FILTERS).some((key) => filters[key] !== defaults[key])
 
 const byDate = (a, b) => a.date.localeCompare(b.date) || (a.createdAt ?? '').localeCompare(b.createdAt ?? '')
 

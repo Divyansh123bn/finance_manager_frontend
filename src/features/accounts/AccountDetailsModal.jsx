@@ -15,7 +15,7 @@ function Row({ label, value, strong }) {
 }
 
 export default function AccountDetailsModal({ account, breakdown, transactions, transfers, accountById, onClose }) {
-  const money = (value) => formatCurrency(value, account.currency)
+  const money = (value) => formatCurrency(value)
   const activity = getAccountActivity(account.id, transactions, transfers, accountById)
 
   return (

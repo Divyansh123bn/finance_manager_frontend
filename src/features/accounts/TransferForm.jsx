@@ -7,7 +7,7 @@ import {
   validateTransfer,
 } from '../../models/transfer'
 import { getErrorMessage } from '../../services/apiClient'
-import { formatCurrency } from '../../utils/finance'
+import { formatCurrency, currencyCode } from '../../utils/finance'
 
 const inputClass = (hasError) =>
   `w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 ${
@@ -65,7 +65,7 @@ export default function TransferForm({ activeAccounts, balances, onSubmit, onCan
         <Field
           label="From account"
           error={errors.fromAccountId}
-          hint={source ? `Available: ${formatCurrency(balances.get(source.id)?.balance ?? 0, source.currency)}` : undefined}
+          hint={source ? `Available: ${formatCurrency(balances.get(source.id)?.balance ?? 0)}` : undefined}
         >
           <select {...bind('fromAccountId')} className={inputClass(errors.fromAccountId)}>
             <option value="">Select...</option>
@@ -85,7 +85,7 @@ export default function TransferForm({ activeAccounts, balances, onSubmit, onCan
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Amount (INR)" error={errors.amount}>
+        <Field label={`Amount (${currencyCode()})`} error={errors.amount}>
           <input type="number" inputMode="decimal" step="0.01" min="0" {...bind('amount')} className={inputClass(errors.amount)} />
         </Field>
         <Field label="Date" error={errors.date}>

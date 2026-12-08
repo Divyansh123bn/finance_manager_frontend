@@ -12,7 +12,7 @@ import {
 } from '../../models/recurring'
 import { TRANSACTION_TYPE_LABELS } from '../../models/transaction'
 import { getErrorMessage } from '../../services/apiClient'
-import { todayISO } from '../../utils/finance'
+import { todayISO, currencyCode } from '../../utils/finance'
 
 export default function RecurringForm({ recurring, categories, accounts, onSubmit, onCancel }) {
   const [values, setValues] = useState(() => (recurring ? toRecurringFormValues(recurring) : getEmptyRecurringValues(todayISO())))
@@ -55,7 +55,7 @@ export default function RecurringForm({ recurring, categories, accounts, onSubmi
             aria-checked={values.type === type}
             onClick={() => setField('type', type)}
             className={`rounded-md py-1.5 text-sm font-medium ${
-              values.type === type ? `bg-white shadow-sm ${type === 'INCOME' ? 'text-emerald-700' : 'text-red-600'}` : 'text-navy-500'
+              values.type === type ? `bg-surface shadow-sm ${type === 'INCOME' ? 'text-emerald-700' : 'text-red-600'}` : 'text-navy-500'
             }`}
           >
             {label}
@@ -68,7 +68,7 @@ export default function RecurringForm({ recurring, categories, accounts, onSubmi
       </FormField>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <FormField label="Amount (INR)" error={errors.amount}>
+        <FormField label={`Amount (${currencyCode()})`} error={errors.amount}>
           <input type="number" inputMode="decimal" step="0.01" min="0" {...bind('amount')} className={inputClass(errors.amount)} />
         </FormField>
         <FormField label="Frequency" error={errors.frequency}>

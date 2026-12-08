@@ -1,4 +1,5 @@
 import { format } from 'date-fns'
+import { currencyCode } from '../../utils/finance'
 import { useState } from 'react'
 import {
   DESCRIPTION_MAX_LENGTH,
@@ -70,7 +71,7 @@ export default function TransactionForm({ transaction, categories, accounts, onS
             onClick={() => setField('type', type)}
             className={`rounded-md py-1.5 text-sm font-medium ${
               values.type === type
-                ? `bg-white shadow-sm ${type === 'INCOME' ? 'text-emerald-700' : 'text-red-600'}`
+                ? `bg-surface shadow-sm ${type === 'INCOME' ? 'text-emerald-700' : 'text-red-600'}`
                 : 'text-navy-500'
             }`}
           >
@@ -84,7 +85,7 @@ export default function TransactionForm({ transaction, categories, accounts, onS
       </Field>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Amount (INR)" error={errors.amount}>
+        <Field label={`Amount (${currencyCode()})`} error={errors.amount}>
           <input type="number" inputMode="decimal" step="0.01" min="0" {...bind('amount')} className={inputClass(errors.amount)} />
         </Field>
         <Field label="Date" error={errors.date}>

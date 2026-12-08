@@ -25,7 +25,7 @@ function Fact({ label, value }) {
   )
 }
 
-const actionButton = 'inline-flex items-center gap-2 rounded-lg border border-navy-200 bg-white px-3 py-2 text-sm font-medium text-navy-800 hover:bg-navy-50 disabled:opacity-50'
+const actionButton = 'inline-flex items-center gap-2 rounded-lg border border-navy-200 bg-surface px-3 py-2 text-sm font-medium text-navy-800 hover:bg-navy-50 disabled:opacity-50'
 
 export default function GoalDetailsPage() {
   const { goalId } = useParams()

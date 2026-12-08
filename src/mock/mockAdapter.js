@@ -120,3 +120,24 @@ export const mockAdapter = async (config) => {
       return respond(config, 405, { message: `Method ${method} not allowed` })
   }
 }
+
+// ---- Whole-store operations used by data management (export / import / clear) ----
+
+export const COLLECTION_NAMES = Object.keys(seedData)
+
+export const exportCollections = () => Object.fromEntries(COLLECTION_NAMES.map((name) => [name, structuredClone(getCollection(name))]))
+
+// All-or-nothing: if any write fails, every collection is restored to what it was.
+export function replaceCollections(data) {
+  const previous = COLLECTION_NAMES.map((name) => [name, localStorage.getItem(STORAGE_PREFIX + name)])
+  try {
+    for (const name of COLLECTION_NAMES) localStorage.setItem(STORAGE_PREFIX + name, JSON.stringify(data[name]))
+  } catch {
+    for (const [name, raw] of previous) {
+      if (raw === null) localStorage.removeItem(STORAGE_PREFIX + name)
+      else localStorage.setItem(STORAGE_PREFIX + name, raw)
+    }
+    throw new Error('The data could not be saved (browser storage is full or unavailable). Nothing was changed.')
+  }
+  for (const name of COLLECTION_NAMES) collections[name] = structuredClone(data[name])
+}

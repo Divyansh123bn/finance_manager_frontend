@@ -8,7 +8,7 @@ export default function MonthSelect({ value, options, onChange }) {
       <select
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="rounded-lg border border-navy-200 bg-white py-2 pl-9 pr-8 text-sm font-medium text-navy-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+        className="rounded-lg border border-navy-200 bg-surface py-2 pl-9 pr-8 text-sm font-medium text-navy-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>

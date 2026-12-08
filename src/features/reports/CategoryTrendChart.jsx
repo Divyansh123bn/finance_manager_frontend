@@ -1,9 +1,11 @@
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { useChartTheme } from '../../hooks/useChartTheme'
 import { EmptyState } from '../../components/ui/StateViews'
 import { formatCompactCurrency, formatCurrency } from '../../utils/finance'
 
 // trends: { series: [{ id, name, color }], data: [{ month, [categoryId]: amount }] }
 export default function CategoryTrendChart({ trends }) {
+  const chart = useChartTheme()
   return (
     <section className="card p-5">
       <h2 className="font-semibold text-navy-900">Category Trends</h2>
@@ -14,7 +16,7 @@ export default function CategoryTrendChart({ trends }) {
         <div className="h-72">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={trends.data} margin={{ left: 0, right: 8 }}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e4eaf4" />
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={chart.grid} />
               <XAxis dataKey="month" tickLine={false} axisLine={false} />
               <YAxis width={56} tickLine={false} axisLine={false} tickFormatter={formatCompactCurrency} />
               <Tooltip formatter={(value) => formatCurrency(value)} />

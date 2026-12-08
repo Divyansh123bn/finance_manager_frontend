@@ -1,5 +1,6 @@
 import { AlertTriangle, Pencil, Trash2 } from 'lucide-react'
 import ProgressBar from '../../components/ui/ProgressBar'
+import { useSettings } from '../../settings/SettingsContext'
 import { BUDGET_STATUS_TONE, getBudgetAlert } from '../../utils/budgets'
 import { formatCurrency } from '../../utils/finance'
 import { CATEGORY_ICONS, DEFAULT_CATEGORY_ICON } from './categoryIcons'
@@ -18,7 +19,7 @@ function Stat({ label, value, emphasis }) {
 export default function BudgetCard({ progress, category, onEdit, onDelete }) {
   const { budget, spent, remaining, percent, status } = progress
   const tone = BUDGET_STATUS_TONE[status]
-  const alert = getBudgetAlert(progress)
+  const alert = useSettings().settings.notifications.budgetWarnings ? getBudgetAlert(progress) : null
   const Icon = CATEGORY_ICONS[budget.categoryId] ?? DEFAULT_CATEGORY_ICON
   const categoryName = category?.name ?? 'Unknown category'
   const color = category?.color ?? '#94a3b8'

@@ -1,7 +1,7 @@
 import { REPORT_PRESET_LABELS, REPORT_PRESETS } from '../../utils/reports'
 
 const controlClass =
-  'rounded-lg border border-navy-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500'
+  'rounded-lg border border-navy-200 bg-surface px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500'
 
 export default function ReportFilters({ filter, onChange }) {
   const isCustom = filter.preset === REPORT_PRESETS.CUSTOM

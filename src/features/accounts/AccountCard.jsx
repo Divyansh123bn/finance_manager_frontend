@@ -43,7 +43,7 @@ export default function AccountCard({ account, balance, usage, onView, onEdit, o
       </div>
 
       <p className={`mt-4 truncate text-2xl font-semibold ${balance < 0 ? 'text-red-600' : 'text-navy-900'}`}>
-        {formatCurrency(balance, account.currency)}
+        {formatCurrency(balance)}
       </p>
       <p className="mt-1 line-clamp-1 min-h-5 text-sm text-navy-500">{account.description}</p>
 

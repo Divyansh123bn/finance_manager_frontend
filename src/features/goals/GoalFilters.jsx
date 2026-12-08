@@ -2,7 +2,7 @@ import { Search } from 'lucide-react'
 import { GOAL_PRIORITIES, GOAL_STATUS } from '../../models/goal'
 import { GOAL_SORT_OPTIONS } from '../../utils/goals'
 
-const controlClass = 'rounded-lg border border-navy-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500'
+const controlClass = 'rounded-lg border border-navy-200 bg-surface px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500'
 
 export default function GoalFilters({ filters, onChange }) {
   const set = (name) => (event) => onChange({ ...filters, [name]: event.target.value })

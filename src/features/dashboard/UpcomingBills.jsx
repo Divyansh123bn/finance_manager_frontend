@@ -1,14 +1,17 @@
 import { Link } from 'react-router-dom'
 import Badge from '../../components/ui/Badge'
 import { EmptyState } from '../../components/ui/StateViews'
+import { useSettings } from '../../settings/SettingsContext'
 import { BILL_STATUS_LABELS, BILL_STATUS_TONE } from '../../utils/bills'
 import { formatCurrency, formatDate } from '../../utils/finance'
 
 const REMINDER_LIMIT = 4
 
 export default function UpcomingBills({ overview }) {
+  const { billReminders, overdueBills } = useSettings().settings.notifications
   const { summary, overdue, upcoming } = overview
-  const reminders = [...overdue, ...upcoming].slice(0, REMINDER_LIMIT)
+  const reminders = [...(overdueBills ? overdue : []), ...(billReminders ? upcoming : [])].slice(0, REMINDER_LIMIT)
+  const total = (billReminders ? summary.upcomingTotal : 0) + (overdueBills ? summary.overdueTotal : 0)
 
   return (
     <section className="card p-5">
@@ -20,13 +23,15 @@ export default function UpcomingBills({ overview }) {
         <Link to="/bills" className="text-sm font-medium text-emerald-700 hover:underline">View all</Link>
       </div>
 
-      {reminders.length === 0 ? (
+      {!billReminders && !overdueBills ? (
+        <EmptyState title="Bill reminders are off" description="Turn them on in Settings > Notifications." />
+      ) : reminders.length === 0 ? (
         <EmptyState title="No unpaid bills" />
       ) : (
         <>
           <p className="text-xs text-navy-500">Total upcoming payments</p>
-          <p className="text-xl font-semibold text-navy-900">{formatCurrency(summary.upcomingTotal + summary.overdueTotal)}</p>
-          {summary.overdueCount > 0 && (
+          <p className="text-xl font-semibold text-navy-900">{formatCurrency(total)}</p>
+          {overdueBills && summary.overdueCount > 0 && (
             <p className="mt-1 text-xs font-medium text-red-600">
               {summary.overdueCount} overdue ({formatCurrency(summary.overdueTotal)})
             </p>

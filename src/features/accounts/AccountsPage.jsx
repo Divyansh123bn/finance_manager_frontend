@@ -121,7 +121,7 @@ export default function AccountsPage() {
               onClick={() => open('transfer')}
               disabled={a.loading || !canTransfer}
               title={canTransfer ? undefined : 'You need at least two active accounts to transfer money'}
-              className="inline-flex items-center gap-2 rounded-lg border border-navy-200 bg-white px-4 py-2 text-sm font-medium text-navy-800 hover:bg-navy-50 disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-lg border border-navy-200 bg-surface px-4 py-2 text-sm font-medium text-navy-800 hover:bg-navy-50 disabled:opacity-50"
             >
               <ArrowLeftRight className="h-4 w-4" /> Transfer
             </button>
@@ -178,7 +178,7 @@ export default function AccountsPage() {
           title="Archive account"
           message={`Archive "${target.name}"? It will no longer be available for new transactions or transfers. ${
             balanceOf(target) !== 0
-              ? `Its balance of ${formatCurrency(balanceOf(target), target.currency)} still counts toward your total balance. `
+              ? `Its balance of ${formatCurrency(balanceOf(target))} still counts toward your total balance. `
               : ''
           }You can restore it at any time.`}
           confirmLabel="Archive"

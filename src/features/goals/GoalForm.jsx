@@ -12,7 +12,7 @@ import {
   validateGoal,
 } from '../../models/goal'
 import { getErrorMessage } from '../../services/apiClient'
-import { todayISO } from '../../utils/finance'
+import { todayISO, currencyCode } from '../../utils/finance'
 
 // goal: existing goal when editing. onSubmit(payload, initialAmount).
 export default function GoalForm({ goal, accounts, onSubmit, onCancel }) {
@@ -70,7 +70,7 @@ export default function GoalForm({ goal, accounts, onSubmit, onCancel }) {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <FormField label="Target amount (INR)" error={errors.targetAmount}>
+        <FormField label={`Target amount (${currencyCode()})`} error={errors.targetAmount}>
           <input type="number" inputMode="decimal" step="0.01" min="0" {...bind('targetAmount')} className={inputClass(errors.targetAmount)} />
         </FormField>
         <FormField label="Target date" error={errors.targetDate}>
@@ -79,7 +79,7 @@ export default function GoalForm({ goal, accounts, onSubmit, onCancel }) {
       </div>
 
       {isNew && (
-        <FormField label="Already saved (INR)" error={errors.currentAmount} hint="Recorded as the first contribution. It does not move money between accounts.">
+        <FormField label={`Already saved (${currencyCode()})`} error={errors.currentAmount} hint="Recorded as the first contribution. It does not move money between accounts.">
           <input type="number" inputMode="decimal" step="0.01" min="0" {...bind('currentAmount')} className={inputClass(errors.currentAmount)} />
         </FormField>
       )}

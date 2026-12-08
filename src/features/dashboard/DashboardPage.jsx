@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import PageHeader from '../../components/ui/PageHeader'
 import { EmptyState, ErrorState, LoadingState } from '../../components/ui/StateViews'
+import { useSettings } from '../../settings/SettingsContext'
 import { getMonthOptions } from '../../utils/dashboard'
 import BudgetSnapshot from './BudgetSnapshot'
 import ExpenseBreakdownChart from './ExpenseBreakdownChart'
@@ -16,7 +17,8 @@ import { useDashboard } from './useDashboard'
 
 export default function DashboardPage() {
   const monthOptions = useMemo(() => getMonthOptions(), [])
-  const [month, setMonth] = useState(monthOptions[0].value)
+  const { settings } = useSettings()
+  const [month, setMonth] = useState(() => monthOptions[settings.preferences.dashboardRange === 'PREVIOUS_MONTH' ? 1 : 0].value)
   const dashboard = useDashboard(month)
 
   let content

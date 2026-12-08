@@ -10,7 +10,7 @@ import {
   validateContribution,
 } from '../../models/goal'
 import { getErrorMessage } from '../../services/apiClient'
-import { todayISO } from '../../utils/finance'
+import { todayISO, currencyCode } from '../../utils/finance'
 
 // type: CONTRIBUTION | WITHDRAWAL. entry: existing entry when editing. onSubmit(payload, requestId).
 export default function ContributionForm({ type, goal, entry, accounts, onSubmit, onCancel }) {
@@ -52,7 +52,7 @@ export default function ContributionForm({ type, goal, entry, accounts, onSubmit
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
-        <FormField label="Amount (INR)" error={errors.amount}>
+        <FormField label={`Amount (${currencyCode()})`} error={errors.amount}>
           <input type="number" inputMode="decimal" step="0.01" min="0" {...bind('amount')} className={inputClass(errors.amount)} />
         </FormField>
         <FormField label="Date" error={errors.date}>

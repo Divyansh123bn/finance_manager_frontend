@@ -4,7 +4,7 @@ import { TRANSACTION_TYPES } from '../models/transaction'
 const round = (value) => Math.round(value * 100) / 100
 const inScope = (date, asOf) => !asOf || date <= asOf
 
-export const DISTRIBUTION_COLORS = ['#10b981', '#1e2b45', '#0ea5e9', '#f59e0b', '#a855f7', '#ec4899', '#64748b']
+export const DISTRIBUTION_COLORS = ['#10b981', '#6366f1', '#0ea5e9', '#f59e0b', '#a855f7', '#ec4899', '#64748b']
 
 /**
  * Single source of truth for account balances:
