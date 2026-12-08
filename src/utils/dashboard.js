@@ -1,4 +1,5 @@
 import { addMonths, endOfMonth, format, parseISO, subMonths } from 'date-fns'
+import { TRANSACTION_TYPES } from '../models/transaction'
 
 const MONTH_KEY_FORMAT = 'yyyy-MM'
 
@@ -25,7 +26,7 @@ export function monthTotals(transactions, monthKey) {
   let expenses = 0
   for (const t of transactions) {
     if (!t.date.startsWith(monthKey)) continue
-    if (t.type === 'income') income += t.amount
+    if (t.type === TRANSACTION_TYPES.INCOME) income += t.amount
     else expenses += t.amount
   }
   return { income, expenses, savings: income - expenses }
@@ -37,22 +38,22 @@ export function percentChange(current, previous) {
   return ((current - previous) / Math.abs(previous)) * 100
 }
 
-// Current balances are the source of truth; walk backwards by undoing later transactions.
-export function balanceAtEndOfMonth(currentBalance, transactions, monthKey) {
+// Balance = opening balances + every transaction up to the end of the given month.
+export function balanceAtEndOfMonth(openingBalance, transactions, monthKey) {
   const monthEnd = format(endOfMonth(parseMonthKey(monthKey)), 'yyyy-MM-dd')
-  const laterNet = transactions
-    .filter((t) => t.date > monthEnd)
-    .reduce((sum, t) => sum + (t.type === 'income' ? t.amount : -t.amount), 0)
-  return currentBalance - laterNet
+  const net = transactions
+    .filter((t) => t.date <= monthEnd)
+    .reduce((sum, t) => sum + (t.type === TRANSACTION_TYPES.INCOME ? t.amount : -t.amount), 0)
+  return openingBalance + net
 }
 
 export function buildSummary(transactions, accounts, monthKey) {
   const current = monthTotals(transactions, monthKey)
   const previous = monthTotals(transactions, previousMonthKey(monthKey))
 
-  const currentBalance = accounts.reduce((sum, a) => sum + a.balance, 0)
-  const balance = balanceAtEndOfMonth(currentBalance, transactions, monthKey)
-  const previousBalance = balanceAtEndOfMonth(currentBalance, transactions, previousMonthKey(monthKey))
+  const openingBalance = accounts.reduce((sum, a) => sum + a.openingBalance, 0)
+  const balance = balanceAtEndOfMonth(openingBalance, transactions, monthKey)
+  const previousBalance = balanceAtEndOfMonth(openingBalance, transactions, previousMonthKey(monthKey))
 
   return {
     balance: { value: balance, change: percentChange(balance, previousBalance) },
@@ -74,7 +75,7 @@ export function buildMonthlyComparison(transactions, endMonthKey, count = CHART_
 export function buildExpenseBreakdown(transactions, categories, monthKey) {
   const totals = new Map()
   for (const t of transactions) {
-    if (t.type !== 'expense' || !t.date.startsWith(monthKey)) continue
+    if (t.type !== TRANSACTION_TYPES.EXPENSE || !t.date.startsWith(monthKey)) continue
     totals.set(t.categoryId, (totals.get(t.categoryId) ?? 0) + t.amount)
   }
 
