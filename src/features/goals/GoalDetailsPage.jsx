@@ -208,7 +208,7 @@ export default function GoalDetailsPage() {
           title="Delete entry"
           message={`Delete this ${dialog.entry.type === CONTRIBUTION_TYPES.WITHDRAWAL ? 'withdrawal' : 'contribution'} of ${formatCurrency(dialog.entry.amount)}? The goal${dialog.entry.accountId ? ' and the linked account balance are' : ' balance is'} recalculated.`}
           onConfirm={async () => {
-            await g.removeEntry(dialog.entry.id)
+            await g.removeEntry(goal.id, dialog.entry.id)
             close()
           }}
           onCancel={close}

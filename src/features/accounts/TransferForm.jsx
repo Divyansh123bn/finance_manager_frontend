@@ -1,4 +1,4 @@
-import { format } from 'date-fns'
+import { todayISO } from '../../utils/finance'
 import { useState } from 'react'
 import {
   getEmptyTransferValues,
@@ -27,7 +27,7 @@ function Field({ label, error, hint, children }) {
 
 export default function TransferForm({ activeAccounts, balances, onSubmit, onCancel }) {
   const [values, setValues] = useState(() =>
-    getEmptyTransferValues(format(new Date(), 'yyyy-MM-dd'), activeAccounts[0]?.id ?? ''),
+    getEmptyTransferValues(todayISO(), activeAccounts[0]?.id ?? ''),
   )
   const [errors, setErrors] = useState({})
   const [submitError, setSubmitError] = useState(null)

@@ -37,9 +37,11 @@ export function useGoals() {
 
   // Every action validates against fresh data in services/goalActions.js, then refreshes the lists.
   const run = useCallback((action) => async (...args) => {
-    const result = await action(...args)
-    await refreshAll()
-    return result
+    try {
+      return await action(...args)
+    } finally {
+      await refreshAll() // also after a refusal, so the screen shows the real state
+    }
   }, [refreshAll])
 
   return {

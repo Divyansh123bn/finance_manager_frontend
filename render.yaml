@@ -1,0 +1,49 @@
+# Render Static Site for the React/Vite frontend. Use it as a Blueprint, or copy the same settings into the
+# dashboard (Build command, Publish directory, Redirects/Rewrites, Headers, Environment).
+services:
+  - type: web
+    name: finance-manager-frontend
+    runtime: static
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Backend base URL including /api, e.g. https://<backend-service>.onrender.com/api. Baked into the bundle at
+      # build time (the build fails without it); changing it needs a rebuild. Entered in the dashboard, not stored here.
+      - key: VITE_API_BASE_URL
+        sync: false
+      # Must equal the backend's APP_TIMEZONE.
+      - key: VITE_APP_TIMEZONE
+        value: Asia/Kolkata
+    routes:
+      # Single-page app: any path that is not a file serves index.html, so deep links and refreshes work.
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /*
+        name: Content-Security-Policy
+        # Only what the app needs: its own scripts and CSS (no inline scripts), inline style attributes (charts, colour
+        # dots), data: and https: images (profile picture URL), API calls to the backend. connect-src lists the
+        # Render domain for staging; with a custom API domain replace https://*.onrender.com by that exact origin.
+        value: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://*.onrender.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /*
+        name: Permissions-Policy
+        value: camera=(), microphone=(), geolocation=(), payment=()
+      - path: /*
+        name: Strict-Transport-Security
+        value: max-age=31536000
+      # Fingerprinted build files never change, so they can be cached for a year.
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable

@@ -5,6 +5,8 @@ import { DEFAULT_SETTINGS, normalizeSettings } from './settingsModel'
 export const SETTINGS_KEY = 'finance-manager:v1:settings'
 
 let cache = null
+// Counts local saves, so a slow server response can tell whether the user changed something since it was requested.
+let revision = 0
 const listeners = new Set()
 
 const notify = () => listeners.forEach((listener) => listener())
@@ -25,6 +27,7 @@ export function getSettings() {
 
 export function saveSettings(next) {
   const normalized = normalizeSettings(next)
+  revision += 1
   try {
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(normalized))
   } catch {
@@ -38,6 +41,26 @@ export function saveSettings(next) {
 export function updateSettings(section, values) {
   const current = getSettings()
   return saveSettings({ ...current, [section]: { ...current[section], ...values } })
+}
+
+// Signing out: the cached copy belongs to the account that left (the server keeps the real one).
+export function clearLocalSettings() {
+  try {
+    localStorage.removeItem(SETTINGS_KEY)
+  } catch {
+    // Storage unavailable: only the in-memory copy is reset.
+  }
+  cache = normalizeSettings(null)
+  notify()
+}
+
+export const getRevision = () => revision
+
+// Applies settings loaded from the server unless the user saved something locally in the meantime.
+export function applyServerSettings(stored, sinceRevision) {
+  if (revision !== sinceRevision) return false
+  saveSettings(stored)
+  return true
 }
 
 export const resetSettings = () => saveSettings(DEFAULT_SETTINGS)

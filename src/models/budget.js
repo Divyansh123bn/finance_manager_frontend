@@ -1,3 +1,4 @@
+import { appNow } from '../utils/finance'
 import { endOfMonth, format } from 'date-fns'
 
 export const BUDGET_PERIODS = { MONTHLY: 'MONTHLY', YEARLY: 'YEARLY' }
@@ -38,7 +39,7 @@ export const isSameBudgetSlot = (a, b) =>
   a.year === b.year &&
   (a.period === BUDGET_PERIODS.YEARLY || a.month === b.month)
 
-export function getYearOptions(selectedYear, now = new Date()) {
+export function getYearOptions(selectedYear, now = appNow()) {
   const current = now.getFullYear()
   const years = new Set([selectedYear, ...Array.from({ length: 5 }, (_, i) => current - 2 + i)])
   return [...years].filter(Number.isFinite).sort((a, b) => a - b)
@@ -59,7 +60,7 @@ export const toBudgetFormValues = (budget) => ({
   categoryId: budget.categoryId,
   amount: String(budget.amount),
   period: budget.period,
-  month: String(budget.month ?? new Date().getMonth() + 1),
+  month: String(budget.month ?? appNow().getMonth() + 1),
   year: String(budget.year),
   alertThreshold: String(budget.alertThreshold),
 })

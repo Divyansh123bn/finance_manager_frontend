@@ -1,3 +1,4 @@
+import { appNow } from '../../utils/finance'
 import { AlertTriangle, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useSettings } from '../../settings/SettingsContext'
@@ -21,7 +22,7 @@ const selectClass =
   'rounded-lg border border-navy-200 bg-surface px-3 py-2 text-sm font-medium text-navy-800 focus:outline-none focus:ring-2 focus:ring-emerald-500'
 
 function getCurrentView() {
-  const now = new Date()
+  const now = appNow()
   return { period: BUDGET_PERIODS.MONTHLY, month: now.getMonth() + 1, year: now.getFullYear() }
 }
 

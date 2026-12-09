@@ -1,3 +1,4 @@
+import { appNow } from './finance'
 import { addMonths, endOfMonth, format, parseISO, subMonths } from 'date-fns'
 import { TRANSACTION_TYPES } from '../models/transaction'
 import { calculateAccountBalances, sumBalances } from './accounts'
@@ -11,7 +12,7 @@ export const toMonthKey = (date) => format(date, MONTH_KEY_FORMAT)
 
 const parseMonthKey = (monthKey) => parseISO(`${monthKey}-01`)
 
-export function getMonthOptions(now = new Date(), count = MONTH_OPTION_COUNT) {
+export function getMonthOptions(now = appNow(), count = MONTH_OPTION_COUNT) {
   return Array.from({ length: count }, (_, index) => {
     const date = subMonths(now, index)
     return { value: toMonthKey(date), label: format(date, 'MMMM yyyy') }

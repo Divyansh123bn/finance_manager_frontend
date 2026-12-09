@@ -1,4 +1,4 @@
-import { format } from 'date-fns'
+import { todayISO } from '../../utils/finance'
 import { currencyCode } from '../../utils/finance'
 import { useState } from 'react'
 import {
@@ -29,7 +29,7 @@ function Field({ label, error, children }) {
 
 export default function TransactionForm({ transaction, categories, accounts, onSubmit, onCancel }) {
   const [values, setValues] = useState(() =>
-    transaction ? toFormValues(transaction) : getEmptyTransactionValues(format(new Date(), 'yyyy-MM-dd')),
+    transaction ? toFormValues(transaction) : getEmptyTransactionValues(todayISO()),
   )
   const [errors, setErrors] = useState({})
   const [submitError, setSubmitError] = useState(null)

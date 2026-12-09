@@ -39,7 +39,7 @@ export default function ProfileSection() {
   }
 
   return (
-    <SettingsSection id="profile" icon={User} title="Profile" description="Stored on this device only. Sign-in is not available yet, so your email is not verified.">
+    <SettingsSection id="profile" icon={User} title="Profile" description="Saved to your account. This email is separate from the one you sign in with.">
       <form onSubmit={handleSave} noValidate className="space-y-4">
         <div className="flex items-center gap-4">
           <Avatar fullName={draft.fullName} imageUrl={draft.avatarUrl.trim()} className="h-16 w-16 text-xl" />
@@ -49,7 +49,7 @@ export default function ProfileSection() {
           <FormField label="Full name" error={errors.fullName}>
             <input type="text" autoComplete="name" {...bind('fullName')} className={inputClass(errors.fullName)} />
           </FormField>
-          <FormField label="Email address" error={errors.email} hint="Optional. Not verified.">
+          <FormField label="Email address" error={errors.email} hint="Optional. Not used to sign in.">
             <input type="email" autoComplete="email" {...bind('email')} className={inputClass(errors.email)} />
           </FormField>
           <FormField label="Phone number (optional)" error={errors.phone}>

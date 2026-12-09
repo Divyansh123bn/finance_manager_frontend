@@ -6,6 +6,6 @@ export const createResourceService = (path) => ({
   create: async (payload) => (await apiClient.post(path, payload)).data,
   update: async (id, payload) => (await apiClient.put(`${path}/${id}`, payload)).data,
   remove: async (id) => {
-    await apiClient.delete(`${path}/${id}`)
+    await apiClient.delete(path + '/' + id)
   },
 })

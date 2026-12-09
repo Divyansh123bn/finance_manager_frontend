@@ -1,3 +1,4 @@
+import { appNow } from './finance'
 import { addDays, differenceInCalendarDays, format, parseISO, subDays, subMonths } from 'date-fns'
 import { CONTRIBUTION_TYPES, GOAL_PRIORITIES, GOAL_STATUS } from '../models/goal'
 import { calculateAccountBalances } from './accounts'
@@ -132,7 +133,7 @@ export function buildGoalInsights(progressList) {
 }
 
 // Contributed / withdrawn per month for the last N months, oldest first.
-export function buildContributionTrend(entries, now = new Date(), months = 6) {
+export function buildContributionTrend(entries, now = appNow(), months = 6) {
   const rows = []
   for (let i = months - 1; i >= 0; i -= 1) {
     const date = subMonths(now, i)

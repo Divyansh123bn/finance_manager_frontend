@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useRecurringProcessor } from '../../hooks/useRecurringProcessor'
+import { useServerSettings } from '../../settings/useServerSettings'
 import { useSettings } from '../../settings/SettingsContext'
 import Header from './Header'
 import Sidebar from './Sidebar'
@@ -8,6 +9,7 @@ import Sidebar from './Sidebar'
 export default function AppLayout() {
   const [menuOpen, setMenuOpen] = useState(false)
   const generation = useRecurringProcessor()
+  useServerSettings()
   const { settings } = useSettings()
   const { pathname } = useLocation()
   const navigate = useNavigate()

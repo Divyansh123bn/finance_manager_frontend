@@ -1,6 +1,6 @@
 import { addMonths, endOfMonth, format, parseISO, startOfMonth, subMonths } from 'date-fns'
 import { TRANSACTION_TYPES } from '../models/transaction'
-import { currencyCode } from './finance'
+import { appNow, currencyCode } from './finance'
 import { calculateAccountBalances, getBalanceDistribution } from './accounts'
 import {
   BUDGET_STATUS,
@@ -34,7 +34,7 @@ const round = (value) => Math.round(value * 100) / 100
 const toDate = (date) => format(date, DATE_FORMAT)
 
 // Returns { startDate, endDate } (inclusive, yyyy-MM-dd), or null for an incomplete/invalid custom range.
-export function resolveDateRange({ preset, customStart, customEnd }, now = new Date()) {
+export function resolveDateRange({ preset, customStart, customEnd }, now = appNow()) {
   const monthRange = (start, end) => ({ startDate: toDate(startOfMonth(start)), endDate: toDate(endOfMonth(end)) })
 
   switch (preset) {
@@ -81,7 +81,7 @@ export function buildMonthlySeries(rangeTransactions, months) {
  * Average monthly expenses = expenses / months that have started, so future months in
  * "Current year" do not dilute the average.
  */
-export function buildOverview(series, now = new Date()) {
+export function buildOverview(series, now = appNow()) {
   const income = round(series.reduce((sum, m) => sum + m.income, 0))
   const expenses = round(series.reduce((sum, m) => sum + m.expenses, 0))
   const net = round(income - expenses)
@@ -172,7 +172,7 @@ export function buildBudgetAnalysis(budgets, allTransactions, categories, range)
   }
 }
 
-export function buildReport({ transactions, accounts, categories, transfers, budgets, goalEntries = [], range, now = new Date() }) {
+export function buildReport({ transactions, accounts, categories, transfers, budgets, goalEntries = [], range, now = appNow() }) {
   const rangeTransactions = filterByRange(transactions, range)
   const months = getRangeMonths(range)
   const series = buildMonthlySeries(rangeTransactions, months)

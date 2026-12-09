@@ -3,16 +3,8 @@ import { useCallback, useMemo } from 'react'
 import { useAsync } from '../../hooks/useAsync'
 import { useLookups } from '../../hooks/useLookups'
 import { recurringService, transactionService } from '../../services'
-import { processAfterChange } from '../../services/recurringProcessor'
 import { todayISO } from '../../utils/finance'
-import {
-  buildRecurringRecord,
-  getUpcomingOccurrences,
-  isRecurringTransaction,
-  RECURRING_STATUS,
-  resumeSchedule,
-  summarizeRecurring,
-} from '../../utils/recurrence'
+import { getUpcomingOccurrences, isRecurringTransaction, summarizeRecurring } from '../../utils/recurrence'
 
 const UPCOMING_DAYS = 60
 const loadRecurring = () => recurringService.list()
@@ -34,17 +26,15 @@ export function useRecurring() {
   const { refresh: refreshTransactions, reload: reloadTransactions } = tx
   const { reload: reloadLookups } = lookups
 
-  // Every change is followed by a generation pass, so newly due occurrences appear immediately.
+  // The backend generates what is already due when a rule is created, edited or resumed; reload to show it.
   const sync = useCallback(async () => {
-    await processAfterChange()
     await Promise.all([refreshRecurring(), refreshTransactions()])
   }, [refreshRecurring, refreshTransactions])
 
   const save = useCallback(
     async (payload, existing) => {
-      const record = buildRecurringRecord(payload, existing)
-      if (existing) await recurringService.update(existing.id, record)
-      else await recurringService.create(record)
+      if (existing) await recurringService.update(existing.id, payload)
+      else await recurringService.create(payload)
       await sync()
     },
     [sync],
@@ -52,8 +42,8 @@ export function useRecurring() {
 
   const setPaused = useCallback(
     async (recurring, paused) => {
-      const changes = paused ? { status: RECURRING_STATUS.PAUSED } : resumeSchedule(recurring, todayISO())
-      await recurringService.update(recurring.id, changes)
+      if (paused) await recurringService.pause(recurring.id)
+      else await recurringService.resume(recurring.id)
       await sync()
     },
     [sync],

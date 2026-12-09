@@ -5,16 +5,7 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>finance-manager</title>
-    <script>
-      // Apply the saved theme and density before the first paint to avoid a flash of the wrong theme.
-      try {
-        var saved = JSON.parse(localStorage.getItem('finance-manager:v1:settings')) || {}
-        var theme = saved.appearance && saved.appearance.theme
-        var dark = theme === 'dark' || ((theme === 'system' || !theme) && window.matchMedia('(prefers-color-scheme: dark)').matches)
-        document.documentElement.dataset.theme = dark ? 'dark' : 'light'
-        if (saved.preferences && saved.preferences.density === 'compact') document.documentElement.dataset.density = 'compact'
-      } catch (e) {}
-    </script>
+    <script src="/theme-init.js"></script>
   </head>
   <body>
     <div id="root"></div>

@@ -9,6 +9,14 @@ export const BUDGET_STATUS_TONE = { NORMAL: 'success', WARNING: 'warning', EXCEE
 
 const round = (value) => Math.round(value * 100) / 100
 
+// Same rule as the backend: decided on exact amounts (in cents), not on a floating-point percentage, so
+// spending exactly the threshold share warns and 99.996% is not reported as exceeded.
+const cents = (value) => Math.round(value * 100)
+export function getBudgetStatusForAmounts(spent, amount, threshold = DEFAULT_ALERT_THRESHOLD) {
+  if (cents(spent) >= cents(amount)) return BUDGET_STATUS.EXCEEDED
+  return cents(spent) * 100 >= cents(amount) * threshold ? BUDGET_STATUS.WARNING : BUDGET_STATUS.NORMAL
+}
+
 export function getBudgetStatus(percent, threshold = DEFAULT_ALERT_THRESHOLD) {
   if (percent >= 100) return BUDGET_STATUS.EXCEEDED
   if (percent >= threshold) return BUDGET_STATUS.WARNING
@@ -36,7 +44,7 @@ export function calculateBudgetProgress(budget, transactions) {
     remaining: round(budget.amount - spent),
     overspent: round(Math.max(0, spent - budget.amount)),
     percent,
-    status: getBudgetStatus(percent, budget.alertThreshold),
+    status: getBudgetStatusForAmounts(spent, budget.amount, budget.alertThreshold),
   }
 }
 

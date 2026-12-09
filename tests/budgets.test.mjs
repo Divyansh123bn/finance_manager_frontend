@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { after, before, describe, it } from 'node:test'
-import { createHarness, request } from './helpers.mjs'
+import { createHarness } from './helpers.mjs'
 
 const categories = [
   { id: 'cat-food', name: 'Food', type: 'EXPENSE', color: '#f97316' },
@@ -13,12 +13,11 @@ const tx = (id, over) => ({
   description: '', status: 'completed', createdAt: '2026-03-10T00:00:00.000Z', updatedAt: '2026-03-10T00:00:00.000Z', ...over,
 })
 
-let h, models, budgets, dash
+let h, models, budgets
 before(async () => {
   h = await createHarness()
   models = await h.load('/src/models/budget.js')
   budgets = await h.load('/src/utils/budgets.js')
-  dash = await h.load('/src/utils/dashboard.js')
 })
 after(() => h.close())
 
@@ -145,105 +144,7 @@ describe('thresholds and alerts', () => {
   })
 })
 
-describe('persistence and dashboard synchronization', () => {
-  it('creates, edits and deletes budgets, and survives a reload', async () => {
-    let api = await h.reload()
-    h.seedStore('budgets', [])
-    api = await h.reload()
-
-    const created = await request(api, 'post', '/budgets', monthlyPayload())
-    assert.ok(created.id && created.createdAt && created.updatedAt)
-    assert.equal(created.startDate, '2026-03-01')
-
-    api = await h.reload()
-    assert.equal((await request(api, 'get', '/budgets')).length, 1)
-
-    await new Promise((resolve) => setTimeout(resolve, 5))
-    const edited = await request(api, 'put', `/budgets/${created.id}`, monthlyPayload({ amount: '2500', month: '4' }))
-    assert.equal(edited.amount, 2500)
-    assert.equal(edited.startDate, '2026-04-01')
-    assert.equal(edited.createdAt, created.createdAt)
-    assert.ok(edited.updatedAt > created.updatedAt)
-
-    api = await h.reload()
-    assert.equal((await request(api, 'get', `/budgets/${created.id}`)).amount, 2500)
-
-    await request(api, 'delete', `/budgets/${created.id}`)
-    api = await h.reload()
-    assert.deepEqual(await request(api, 'get', '/budgets'), [])
-  })
-
-  it('rejects duplicate budget slots in the data layer too', async () => {
-    h.seedStore('budgets', [])
-    const api = await h.reload()
-    await request(api, 'post', '/budgets', monthlyPayload())
-    const duplicate = await request(api, 'post', '/budgets', monthlyPayload({ name: 'Again' }))
-    assert.equal(duplicate.status, 409)
-  })
-
-  it('does not overwrite stored data with seed data', async () => {
-    h.seedStore('budgets', [])
-    const api = await h.reload()
-    assert.deepEqual(await request(api, 'get', '/budgets'), [])
-    assert.deepEqual(h.readStore('budgets'), [])
-  })
-
-  it('handles invalid stored budgets gracefully', async () => {
-    h.seedStore('budgets', [
-      { id: 'ok', name: 'Fine', categoryId: 'cat-food', amount: 500, period: 'monthly', month: 3, year: 2026, startDate: 'wrong', endDate: 'wrong', alertThreshold: 500 },
-      { id: 'blank-amount', categoryId: 'cat-food', amount: '', period: 'MONTHLY', month: 3, year: 2026 },
-      { id: 'bad-month', categoryId: 'cat-food', amount: 5, period: 'MONTHLY', month: 13, year: 2026 },
-      { id: 'no-category', amount: 5, period: 'MONTHLY', month: 3, year: 2026 },
-      'garbage',
-      null,
-    ])
-    const stored = await request(await h.reload(), 'get', '/budgets')
-    assert.deepEqual(stored.map((b) => b.id), ['ok'])
-    assert.equal(stored[0].period, 'MONTHLY')
-    assert.equal(stored[0].startDate, '2026-03-01')
-    assert.equal(stored[0].endDate, '2026-03-31')
-    assert.equal(stored[0].alertThreshold, 75)
-
-    h.seedStore('budgets', '{corrupt json')
-    assert.ok((await request(await h.reload(), 'get', '/budgets')).length > 0)
-  })
-
-  it('updates dashboard budget figures when transactions change', async () => {
-    h.seedStore('budgets', [])
-    h.seedStore('transactions', [])
-    const api = await h.reload()
-    await request(api, 'post', '/budgets', monthlyPayload({ amount: '1000' }))
-    const overview = async () =>
-      dash && budgets.buildMonthlyBudgetOverview(await request(api, 'get', '/budgets'), await request(api, 'get', '/transactions'), '2026-03')
-
-    let o = await overview()
-    assert.equal(o.summary.totalBudget, 1000)
-    assert.equal(o.summary.totalSpent, 0)
-    assert.equal(o.exceeded.length, 0)
-
-    const expense = await request(api, 'post', '/transactions', tx('ignored', { amount: 1300, id: undefined }))
-    o = await overview()
-    assert.equal(o.summary.totalSpent, 1300)
-    assert.equal(o.exceeded.length, 1)
-    assert.equal(o.exceeded[0].overspent, 300)
-
-    await request(api, 'put', `/transactions/${expense.id}`, { amount: 400 })
-    o = await overview()
-    assert.equal(o.summary.totalSpent, 400)
-    assert.equal(o.exceeded.length, 0)
-
-    await request(api, 'post', '/transactions', tx('x', { amount: 9999, type: 'INCOME', id: undefined }))
-    assert.equal((await overview()).summary.totalSpent, 400)
-
-    await request(api, 'delete', `/transactions/${expense.id}`)
-    assert.equal((await overview()).summary.totalSpent, 0)
-
-    const other = await overview()
-    const march = budgets.buildMonthlyBudgetOverview(await request(api, 'get', '/budgets'), [], '2026-04')
-    assert.equal(march.summary.count, 0)
-    assert.equal(other.summary.count, 1)
-  })
-
+describe('dashboard synchronization', () => {
   it('annotates top spending categories with budget status', () => {
     const items = [{ id: 'cat-food', name: 'Food', value: 900 }, { id: 'cat-rent', name: 'Rent', value: 100 }]
     const b = { id: 'b', categoryId: 'cat-food', amount: 1000, startDate: '2026-03-01', endDate: '2026-03-31', alertThreshold: 75 }
@@ -251,5 +152,23 @@ describe('persistence and dashboard synchronization', () => {
     const top = budgets.getTopSpending(items, progress)
     assert.equal(top[0].budgetStatus, 'WARNING')
     assert.equal(top[1].budgetStatus, null)
+  })
+})
+
+describe('status uses exact amounts (same rule as the backend)', () => {
+  const status = (spent, amount, threshold = 75) => budgets.getBudgetStatusForAmounts(spent, amount, threshold)
+  it('does not report 99.996% as exceeded or 74.9999% as a warning', () => {
+    assert.equal(status(99999.6, 100000), 'WARNING')
+    assert.equal(status(7499.99, 10000), 'NORMAL')
+  })
+  it('warns exactly at the threshold and is exceeded when the budget is used up', () => {
+    assert.equal(status(29, 100, 29), 'WARNING') // 29 / 100 * 100 is 28.999999999999996 in floating point
+    assert.equal(status(28.99, 100, 29), 'NORMAL')
+    assert.equal(status(100, 100), 'EXCEEDED')
+    assert.equal(status(0.1 + 0.2, 0.3), 'EXCEEDED')
+  })
+  it('is what budget progress reports', () => {
+    const b = { id: 'b', categoryId: 'cat-food', amount: 100, startDate: '2026-03-01', endDate: '2026-03-31', alertThreshold: 29 }
+    assert.equal(budgets.calculateBudgetProgress(b, [tx('a', { amount: 29 })]).status, 'WARNING')
   })
 })

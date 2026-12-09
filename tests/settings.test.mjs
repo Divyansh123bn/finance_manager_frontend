@@ -14,20 +14,15 @@ before(async () => {
 after(() => h.close())
 beforeEach(() => {
   h.store.clear()
-  h.seedStore('accounts', accounts)
-  h.seedStore('categories', categories)
-  h.seedStore('transactions', [tx])
-  for (const name of ['transfers', 'budgets', 'recurring', 'bills', 'goals', 'contributions']) h.seedStore(name, [])
 })
 
 const open = async () => {
-  const [model, store, theme, finance, dm, svc] = await h.session(
+  const [model, store, theme, finance] = await h.session(
     '/src/settings/settingsModel.js', '/src/settings/settingsStore.js', '/src/settings/theme.js',
-    '/src/utils/finance.js', '/src/mock/dataManager.js', '/src/services/index.js',
+    '/src/utils/finance.js',
   )
-  return { model, store, theme, finance, dm, svc }
+  return { model, store, theme, finance }
 }
-const snapshot = () => JSON.stringify([...h.store.entries()].filter(([k]) => k !== KEY).sort())
 
 describe('settings model and store', () => {
   it('falls back to defaults for missing, corrupt or invalid values', async () => {
@@ -153,90 +148,7 @@ describe('regional formatting', () => {
   })
 })
 
-describe('data export, import and clear', () => {
-  it('exports every collection plus settings', async () => {
-    const { dm, store } = await open()
-    store.updateSettings('profile', { fullName: 'Asha' })
-    const backup = dm.buildBackup(new Date('2026-03-20T10:00:00Z'))
-    assert.deepEqual([backup.format, backup.version, backup.exportedAt], ['finance-manager-backup', 1, '2026-03-20T10:00:00.000Z'])
-    assert.deepEqual(Object.keys(backup.data).sort(), ['accounts', 'bills', 'budgets', 'categories', 'contributions', 'goals', 'recurring', 'transactions', 'transfers'])
-    assert.equal(backup.data.transactions.length, 1)
-    assert.equal(backup.settings.profile.fullName, 'Asha')
-  })
-
-  it('round-trips: a valid export imports into an emptied store', async () => {
-    const app = await open()
-    const json = JSON.stringify(app.dm.buildBackup())
-    app.dm.clearAllData()
-    assert.equal((await app.svc.transactionService.list()).length, 0)
-
-    const parsed = app.dm.parseBackup(json)
-    assert.equal(parsed.ok, true)
-    assert.equal(parsed.backup.counts.transactions, 1)
-    app.dm.applyBackup(parsed.backup)
-    const restored = await app.svc.transactionService.list()
-    assert.deepEqual([restored.length, restored[0].amount], [1, 250.5])
-    assert.equal((await open()).dm.parseBackup(json).ok, true)
-  })
-
-  it('rejects invalid files and leaves existing data untouched', async () => {
-    const app = await open()
-    const good = app.dm.buildBackup()
-    const mutate = (fn) => {
-      const copy = structuredClone(good)
-      fn(copy)
-      return JSON.stringify(copy)
-    }
-    const before = snapshot()
-    const rejects = [
-      ['not json', '{oops', /not valid JSON/],
-      ['wrong app', JSON.stringify({ hello: 'world' }), /not a Finance Manager backup/],
-      ['future version', mutate((b) => (b.version = 2)), /not supported/],
-      ['missing collection', mutate((b) => delete b.data.bills), /bills/],
-      ['invalid record', mutate((b) => (b.data.transactions[0].amount = 'lots')), /invalid record.*transactions/],
-      ['missing account', mutate((b) => (b.data.transactions[0].accountId = 'ghost')), /missing accounts/],
-      ['missing category', mutate((b) => (b.data.transactions[0].categoryId = 'ghost')), /missing categories/],
-      ['duplicate ids', mutate((b) => b.data.transactions.push(structuredClone(b.data.transactions[0]))), /duplicate id/],
-      ['orphan contribution', mutate((b) => b.data.contributions.push({ id: 'c', goalId: 'nope', type: 'CONTRIBUTION', amount: 5, date: '2026-01-01' })), /missing goals/],
-    ]
-    for (const [name, text, pattern] of rejects) {
-      const result = app.dm.parseBackup(text)
-      assert.equal(result.ok, false, name)
-      assert.match(result.errors.join(' '), pattern, name)
-    }
-    assert.equal(app.dm.parseBackup(JSON.stringify({ ...good, settings: 'junk' })).backup.settings.appearance.theme, 'system') // bad settings never block an import
-    assert.equal(snapshot(), before) // nothing was written by any validation
-  })
-
-  it('restores the previous data if saving fails part-way', async () => {
-    const app = await open()
-    const incoming = app.dm.parseBackup(JSON.stringify({ ...app.dm.buildBackup(), data: { ...app.dm.buildBackup().data, transactions: [{ ...tx, id: 'other', amount: 1 }] } })).backup
-    const before = snapshot()
-    const realSet = globalThis.localStorage.setItem
-    let writes = 0
-    globalThis.localStorage.setItem = (key, value) => {
-      writes += 1
-      if (writes === 4) throw new Error('quota')
-      realSet(key, value)
-    }
-    assert.throws(() => app.dm.applyBackup(incoming), /Nothing was changed/)
-    globalThis.localStorage.setItem = realSet
-    assert.equal(snapshot(), before)
-    assert.equal((await app.svc.transactionService.list())[0].id, 't1')
-  })
-
-  it('clears user data but keeps default categories and settings', async () => {
-    const app = await open()
-    app.store.updateSettings('appearance', { theme: 'dark' })
-    app.dm.clearAllData()
-    const list = async (s) => (await app.svc[s].list()).length
-    assert.deepEqual([await list('transactionService'), await list('accountService'), await list('goalService')], [0, 0, 0])
-    assert.ok((await list('categoryService')) > 0)
-    assert.equal(app.store.getSettings().appearance.theme, 'dark')
-    // stays empty after a restart (does not re-seed sample data)
-    const restarted = await open()
-    assert.equal((await restarted.svc.accountService.list()).length, 0)
-  })
+describe('CSV export', () => {
 
   it('reuses the CSV export for all transactions', async () => {
     const [reports, csv] = await h.session('/src/utils/reports.js', '/src/utils/csv.js')

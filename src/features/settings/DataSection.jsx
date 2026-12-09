@@ -1,8 +1,7 @@
 import { Database, Download, FileSpreadsheet, RotateCcw, Trash2, Upload } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import ConfirmDialog from '../../components/ui/ConfirmDialog'
-import { applyBackup, buildBackup, clearAllData, parseBackup } from '../../mock/dataManager'
-import { accountService, categoryService, transactionService } from '../../services'
+import { accountService, categoryService, dataService, transactionService } from '../../services'
 import { getErrorMessage } from '../../services/apiClient'
 import { useSettings } from '../../settings/SettingsContext'
 import { downloadCsv, downloadFile } from '../../utils/csv'
@@ -11,9 +10,41 @@ import { transactionExportRows } from '../../utils/reports'
 import SettingsSection from './SettingsSection'
 
 const FLASH_KEY = 'finance-manager:flash'
+const BACKUP_FORMAT = 'finance-manager-backup'
+const BACKUP_VERSION = 1
+const MAX_BACKUP_BYTES = 10 * 1024 * 1024
 const COUNT_LABELS = { transactions: 'transactions', accounts: 'accounts', budgets: 'budgets', goals: 'goals', bills: 'bills', recurring: 'recurring items' }
 
+// Quick local check so an obviously wrong file is refused before it is sent; the backend validates everything again.
+function readBackupFile(text) {
+  if (typeof text !== 'string' || text.length > MAX_BACKUP_BYTES) return { errors: ['The file is empty or larger than 10 MB.'] }
+  let parsed
+  try {
+    parsed = JSON.parse(text)
+  } catch {
+    return { errors: ['The file is not valid JSON.'] }
+  }
+  if (parsed?.format !== BACKUP_FORMAT) return { errors: ['This is not a Finance Manager backup file.'] }
+  if (parsed.version !== BACKUP_VERSION) {
+    return { errors: [`Backup version ${String(parsed.version)} is not supported (this app reads version ${BACKUP_VERSION}).`] }
+  }
+  if (!parsed.data || typeof parsed.data !== 'object') return { errors: ['The backup has no data section.'] }
+  const counts = Object.fromEntries(Object.keys(COUNT_LABELS).map((key) => [key, Array.isArray(parsed.data[key]) ? parsed.data[key].length : 0]))
+  return { backup: parsed, counts }
+}
+
 const buttonClass = 'inline-flex items-center gap-2 rounded-lg border border-navy-200 bg-surface px-3 py-2 text-sm font-medium text-navy-800 hover:bg-navy-50 disabled:opacity-50'
+
+// The message is read once per page load and kept: loading the imported settings can change the display formats,
+// which remounts the page, and a remounted section must still show it.
+let loadedFlash
+function takeFlash() {
+  if (loadedFlash === undefined) {
+    loadedFlash = sessionStorage.getItem(FLASH_KEY)
+    sessionStorage.removeItem(FLASH_KEY)
+  }
+  return loadedFlash
+}
 
 // Importing or clearing replaces what every page has loaded, so the page reloads afterwards with this notice.
 const reloadWithNotice = (message) => {
@@ -24,16 +55,21 @@ const reloadWithNotice = (message) => {
 export default function DataSection() {
   const { resetSettings, showNotice } = useSettings()
   const fileInput = useRef(null)
-  const [flash] = useState(() => sessionStorage.getItem(FLASH_KEY))
+  const [flash] = useState(takeFlash)
   const [message, setMessage] = useState(null) // { tone: 'success' | 'error' | 'info', text }
   const [importErrors, setImportErrors] = useState([])
   const [dialog, setDialog] = useState(null) // { kind: 'import' | 'clear' | 'reset', backup?, fileName? }
 
-  useEffect(() => sessionStorage.removeItem(FLASH_KEY), [])
 
-  const exportJson = () => {
-    downloadFile(`finance-manager-backup-${todayISO()}.json`, JSON.stringify(buildBackup(), null, 2), 'application/json')
-    setMessage({ tone: 'success', text: 'Backup downloaded. It includes all your data and settings.' })
+  const exportJson = async () => {
+    setMessage(null)
+    try {
+      const backup = await dataService.export()
+      downloadFile(`finance-manager-backup-${todayISO()}.json`, JSON.stringify(backup, null, 2), 'application/json')
+      setMessage({ tone: 'success', text: 'Backup downloaded. It includes all your data and settings.' })
+    } catch (err) {
+      setMessage({ tone: 'error', text: getErrorMessage(err) })
+    }
   }
 
   const exportTransactionsCsv = async () => {
@@ -58,25 +94,25 @@ export default function DataSection() {
     event.target.value = ''
     if (!file) return
     setMessage(null)
-    const result = parseBackup(await file.text())
-    if (!result.ok) {
+    const result = readBackupFile(await file.text())
+    if (!result.backup) {
       setImportErrors(result.errors)
       return
     }
     setImportErrors([])
-    setDialog({ kind: 'import', backup: result.backup, fileName: file.name })
+    setDialog({ kind: 'import', backup: result.backup, counts: result.counts, fileName: file.name })
   }
 
-  const importSummary = (backup) => {
-    const counts = Object.entries(COUNT_LABELS).map(([key, label]) => `${backup.counts[key]} ${label}`).join(', ')
-    const when = backup.exportedAt ? ` exported on ${formatDate(backup.exportedAt.slice(0, 10))}` : ''
+  const importSummary = ({ backup, counts: found }) => {
+    const counts = Object.entries(COUNT_LABELS).map(([key, label]) => `${found[key]} ${label}`).join(', ')
+    const when = typeof backup.exportedAt === 'string' ? ` exported on ${formatDate(backup.exportedAt.slice(0, 10))}` : ''
     return `Replace ALL current data with "${dialog.fileName}"${when}? It contains ${counts}. Your current data will be overwritten and this cannot be undone, so download a backup first if you may need it.`
   }
 
   const notice = flash ?? null
 
   return (
-    <SettingsSection id="data" icon={Database} title="Data management" description="Back up, restore or clear everything stored in this browser.">
+    <SettingsSection id="data" icon={Database} title="Data management" description="Back up, restore or clear everything saved in your account.">
       {notice && <p role="status" className="mb-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{notice}</p>}
       {message && (
         <p
@@ -113,11 +149,11 @@ export default function DataSection() {
       {dialog?.kind === 'import' && (
         <ConfirmDialog
           title="Replace all data"
-          message={importSummary(dialog.backup)}
+          message={importSummary(dialog)}
           confirmLabel="Replace data"
           busyLabel="Importing..."
           onConfirm={async () => {
-            applyBackup(dialog.backup)
+            await dataService.import(dialog.backup)
             reloadWithNotice('Backup imported. Your data and settings were replaced.')
           }}
           onCancel={() => setDialog(null)}
@@ -130,7 +166,7 @@ export default function DataSection() {
           confirmLabel="Clear all data"
           busyLabel="Clearing..."
           onConfirm={async () => {
-            clearAllData()
+            await dataService.clear()
             reloadWithNotice('All data was cleared.')
           }}
           onCancel={() => setDialog(null)}
@@ -139,7 +175,7 @@ export default function DataSection() {
       {dialog?.kind === 'reset' && (
         <ConfirmDialog
           title="Reset settings"
-          message="Restore every setting to its default? Your profile is cleared too. Financial data is not affected."
+          message="Restore every setting to its default? Your profile goes back to your account name and email. Financial data is not affected."
           confirmLabel="Reset settings"
           busyLabel="Resetting..."
           tone="primary"

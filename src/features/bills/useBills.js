@@ -3,7 +3,6 @@ import { useAsync } from '../../hooks/useAsync'
 import { useLookups } from '../../hooks/useLookups'
 import { BILL_PAYMENT_STATE } from '../../models/bill'
 import { billService, transactionService } from '../../services'
-import { payBill } from '../../services/billPayment'
 import { buildBillsOverview } from '../../utils/bills'
 import { todayISO } from '../../utils/finance'
 
@@ -41,8 +40,12 @@ export function useBills() {
 
   const pay = useCallback(
     async (bill) => {
-      await payBill(bill)
-      await Promise.all([refreshBills(), refreshTransactions()])
+      try {
+        await billService.pay(bill)
+      } finally {
+        // Also after a refusal (for example "already paid"), so the list shows the bill's real state.
+        await Promise.all([refreshBills(), refreshTransactions()])
+      }
     },
     [refreshBills, refreshTransactions],
   )
